@@ -11,21 +11,19 @@ jobs:
   rebuild:
     runs-on: ubuntu-latest
     steps:
-      - name: 删除旧包（解除与本仓库的关联）
+      - name: 列出并删除所有版本及包
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "--- 列出本账号的 container 包 ---"
-          curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/users/andydot-ui/packages?package_type=container" \
-            | grep -oE '"id":[0-9]+|"name":"[^"]+"|"visibility":"[^"]+"' | head -40
-          echo "--- 删除 sat-downloader ---"
-          curl -sS -w "\nDELETE_HTTP:%{http_code}\n" -X DELETE \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/users/andydot-ui/packages/container/sat-downloader" | tail -c 300
-          echo "--- 删除版本 ---"
-          curl -sS -w "\nDEL_VER_HTTP:%{http_code}\n" -X DELETE \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/users/andydot-ui/packages/container/sat-downloader/versions/sha256:deb476a11451d57104a264657790780fdf0a088ef5dd2435222ad8010d8544a1" | tail -c 300
+          API="https://api.github.com/users/andydot-ui/packages/container/sat-downloader"
+          AUTH="Authorization: Bearer $GH_TOKEN"
+          echo "--- 版本列表 ---"
+          curl -sS -H "$AUTH" -H "Accept: application/vnd.github+json" "$API/versions" \
+            | grep -oE '"id": "[^"]+"' | cut -d'"' -f4 | while read -r vid; do
+              echo "DELETE version $vid"
+              curl -sS -w "HTTP:%{http_code}\n" -o /dev/null -X DELETE -H "$AUTH" \
+                -H "Accept: application/vnd.github+json" "$API/versions/$vid"
+            done
+          echo "--- DELETE package ---"
+          curl -sS -w "\nHTTP:%{http_code}\n" -X DELETE -H "$AUTH" \
+            -H "Accept: application/vnd.github+json" "$API" | tail -c 300
