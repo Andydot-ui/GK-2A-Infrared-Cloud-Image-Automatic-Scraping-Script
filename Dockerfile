@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 #
 # 卫星云图自动下载器镜像
 # 数据源: FY-4B 全盘图 / GK-2A 红外图 / 太阳同步轨道(SDO)图
@@ -24,16 +23,13 @@ LABEL org.opencontainers.image.title="sat-downloader" \
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    FY4B_SAVE_DIR=/data/Gallery/FY4B/FullDisk \
-    FY4B_LOG_DIR=/data/logs/FY4B_FullDisk \
-    GK2A_SAVE_DIR=/data/Gallery/GK-2A/Infrared \
-    GK2A_LOG_DIR=/data/logs/GK2A_Infrared \
-    SDO_SAVE_DIR=/data/Gallery/Sun
+    PIP_NO_CACHE_DIR=1
+# 目录默认沿用脚本内置值（/vol1/1000/Cloud/...），可用环境变量覆盖：
+#   FY4B_SAVE_DIR, FY4B_LOG_DIR, GK2A_SAVE_DIR, GK2A_LOG_DIR, SDO_SAVE_DIR
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      python3 python3-pip ca-certificates tzdata \
+      python3 python3-pip ca-certificates tzdata procps \
  && rm -rf /var/lib/apt/lists/* \
  && pip3 install --no-cache-dir --break-system-packages requests
 
@@ -46,7 +42,7 @@ RUN mkdir -p /data/Gallery/FY4B/FullDisk /data/Gallery/GK-2A/Infrared /data/Gall
              /data/logs/FY4B_FullDisk /data/logs/GK2A_Infrared
 
 # 健康检查: 检查下载进程是否存活
-HEALTHCHECK --interval=60s --timeout=10s --start-period=30s --retries=3 \
-  CMD pgrep -f downloader.py > /dev/null || exit 1
+HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --retries=3 \
+  CMD python3 -c "import glob,os,sys; sys.exit(0 if any('downloader.py' in open(f,'rb').read(4096).decode('utf-8','ignore') for f in glob.glob('/proc/[0-9]*/cmdline')) else 1)"
 
-CMD ["/bin/bash", "-c", "python3 FY4B_FullDisk_downloader.py & python3 GK2A_Infrared_downloader.py & python3 sdo_downloader.py & wait"]
+CMD ["/bin/bash", "-c", "python3 FY4B_FullDisk_downloader.py & python3 GK2A_Infrared_downloader.py & python3 GK2A_Color_downloader.py & python3 sdo_downloader.py & wait"]
