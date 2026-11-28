@@ -8,8 +8,8 @@ from typing import Optional, Tuple, Dict, List, Any
 from requests.exceptions import RequestException
 
 # ==================== 核心配置（仅彩色图片） ====================
-SAVE_BASE_DIR = "/DATA/Gallery/GK-2A/Color"  # 直接保存到彩色图片目录
-LOG_DIR = "/DATA/logs/GK2A_Color"  # 独立日志目录
+SAVE_BASE_DIR = os.environ.get("GK2A_COLOR_SAVE_DIR", "/vol1/1000/Cloud/Gallery/GK-2A/Color")  # 直接保存到彩色图片目录
+LOG_DIR = os.environ.get("GK2A_COLOR_LOG_DIR", "/vol1/1000/Cloud/logs/GK2A_Color")  # 独立日志目录
 DOWNLOAD_HISTORY_FILE = os.path.join(LOG_DIR, "color_download_history.json")  # 独立历史记录
 
 # 彩色图片专属配置
