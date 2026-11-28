@@ -8,8 +8,8 @@ from typing import Optional, Tuple, Dict, List, Any
 from requests.exceptions import RequestException
 
 # ==================== 核心配置（对齐GK-2A，下载当前时间-1h的图片） ====================
-SAVE_BASE_DIR = "/DATA/Gallery/FY4B/FullDisk"  # 与GK-2A目录结构一致
-LOG_DIR = "/DATA/logs/FY4B_FullDisk"  # 独立日志目录（对齐GK-2A日志规范）
+SAVE_BASE_DIR = os.environ.get("FY4B_SAVE_DIR", "/vol1/1000/Cloud/Gallery/FY4B/FullDisk")  # 与GK-2A目录结构一致
+LOG_DIR = os.environ.get("FY4B_LOG_DIR", "/vol1/1000/Cloud/logs/FY4B_FullDisk")  # 独立日志目录（对齐GK-2A日志规范）
 DOWNLOAD_HISTORY_FILE = os.path.join(LOG_DIR, "fy4b_download_history.json")  # 独立历史记录（同GK-2A格式）
 
 # FY-4B核心配置（重点：下载当前UTC时间-1小时的15分钟整点图片）
@@ -20,7 +20,7 @@ CONFIG = {
     "download_offset_hours": 1,  # 下载当前时间-1小时的图片（核心配置）
     "min_file_size": 1024 * 500,  # 最小500KB（与GK-2A文件验证规则一致）
     "check_interval": 300,  # 实时检查间隔5分钟（同GK-2A检查频率）
-    "max_recover_days": 0.5,  # 仅下载12小时内的图片（0.5天=12小时）
+    "max_recover_days": 7,  # 仅下载12小时内的图片（0.5天=12小时）
     "file_magic": b"\xFF\xD8"  # JPG文件头验证（与GK-2A文件验证规则一致）
 }
 
