@@ -8,8 +8,8 @@ from typing import Optional, Tuple, Dict, List, Any
 from requests.exceptions import RequestException
 
 # ==================== 核心配置（仅红外图片） ====================
-SAVE_BASE_DIR = "/DATA/Gallery/GK-2A/Infrared"  # 红外图片保存目录
-LOG_DIR = "/DATA/logs/GK2A_Infrared"  # 独立日志目录
+SAVE_BASE_DIR = os.environ.get("GK2A_SAVE_DIR", "/vol1/1000/Cloud/Gallery/GK-2A/Infrared")  # 红外图片保存目录
+LOG_DIR = os.environ.get("GK2A_LOG_DIR", "/vol1/1000/Cloud/logs/GK2A_Infrared")  # 独立日志目录
 DOWNLOAD_HISTORY_FILE = os.path.join(LOG_DIR, "infrared_download_history.json")  # 独立历史记录
 
 # 红外图片专属配置（修正URL模板，确保有效性）
